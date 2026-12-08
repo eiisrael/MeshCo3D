@@ -1,0 +1,47 @@
+# Local/private development material
+/analysis/
+/models/*
+!/models/.gitkeep
+*.log
+*.jsonl
+*.dmp
+*.dump
+*.tmp
+*.temp
+*.bak
+*.old
+
+# User and machine settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.settings.local.json
+secrets.json
+.env
+.env.*
+
+# Build outputs generated locally
+bin/
+obj/
+build-output/
+[Bb]uild/
+[Tt]emp/
+[Tt]mp/
+
+# Browser profiles and caches
+perfil/
+profile/
+Logs/
+Cache/
+Code Cache/
+GPUCache/
+GrShaderCache/
+DawnCache/
+ShaderCache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini

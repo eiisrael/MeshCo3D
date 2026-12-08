@@ -1,0 +1,36 @@
+MeshCo3D — build portátil para validação
+
+Esta é a versão MeshCo3D, uma réplica técnica reconstruída a partir dos 34 arquivos C# descompilados e dos recursos web da distribuição original 3D Browser Pro 1.3.8. O produto, a identidade do assembly, o namespace C# e os artefatos de build foram renomeados para MeshCo3D. Não é o executável nem o instalador original.
+
+Estado: build experimental para homologação. A compilação não inicia o aplicativo. Teste as funções principais antes de distribuir a terceiros.
+
+Requisitos:
+- Windows com .NET Framework 4.8 ou compatível.
+- Microsoft Edge WebView2 Runtime instalado.
+- Mantenha a pasta completa junta: MeshCo3D.exe, DLLs, home.html, assets, native e src.
+
+Downloads:
+- O destino padrão é relativo ao executável: .\models\<site>\
+- A pasta models é criada automaticamente quando o primeiro download for salvo.
+- O destino pode ser alterado em Configurações; deixe a pasta-base vazia para usar o diretório do aplicativo.
+
+Dados do usuário:
+- Perfil, configurações e logs: %LOCALAPPDATA%\MeshCo3D
+- Logs: %LOCALAPPDATA%\MeshCo3D\Logs
+- Na primeira execução, se ainda não existir %LOCALAPPDATA%\MeshCo3D\perfil e existir o perfil legado %LOCALAPPDATA%\3D Browser Pro, o MeshCo3D copiará as configurações e o perfil Chromium para a nova pasta.
+- O perfil antigo permanece intacto. Caches transitórios e arquivos de bloqueio não são copiados.
+- Feche qualquer instância antiga antes de iniciar a nova versão para que a cópia do perfil possa ocorrer sem arquivos bloqueados.
+
+Logs:
+- Cada execução gera um arquivo JSONL em Logs.
+- Eventos incluem inicialização, WebView2, navegação, erros, downloads e operações de modelos.
+- Tokens, cookies, credenciais e parâmetros de consulta das URLs são mascarados.
+
+Segurança:
+- A proteção Shield anti-debug/anti-tamper herdada da base foi mantida.
+- Não foram adicionadas exclusões ao Microsoft Defender nem desativada a proteção em tempo real.
+- Consulte docs\AUDITORIA-DE-LOGS.md, docs\BUILD-STATUS.md e docs\ALERTA-SEGURANCA.md.
+
+Integridade:
+- Consulte manifest-sha256.csv para os hashes SHA-256 dos arquivos distribuídos.
+- O executável é compilado como Windows Forms x86 / .NET Framework 4.8.

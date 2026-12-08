@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>MeshCo3D — ícone</title>
+  <link rel="icon" type="image/x-icon" href="icon.ico">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(90% 70% at 20% 0%, #1b1440, #07070d 65%);
+      color: #eef2ff;
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    .card {
+      padding: 34px 40px 30px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+      background: linear-gradient(92deg, #a5f3fc, #c4b5fd 60%, #f0abfc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    p { margin: 0 0 26px; color: #8b93b0; font-size: 13px; }
+    .row { display: flex; align-items: flex-end; gap: 26px; justify-content: center; }
+    .item { display: grid; gap: 8px; justify-items: center; color: #8b93b0; font-size: 11px; }
+    img { display: block; border-radius: 22%; }
+    .big { width: 168px; height: 168px; border-radius: 26%; filter: drop-shadow(0 18px 34px rgba(34, 211, 238, 0.28)); }
+    .sizes { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; gap: 22px; align-items: end; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="big" src="icon256.png" alt="MeshCo3D">
+    <h1>MeshCo3D</h1>
+    <p>captura de modelos 3D · GLB · glTF · OBJ · FBX</p>
+
+    <div class="sizes">
+      <div class="item"><img src="icon16.png" width="16" height="16" alt=""><span>16</span></div>
+      <div class="item"><img src="icon32.png" width="32" height="32" alt=""><span>32</span></div>
+      <div class="item"><img src="icon48.png" width="48" height="48" alt=""><span>48</span></div>
+      <div class="item"><img src="icon128.png" width="128" height="128" alt=""><span>128</span></div>
+    </div>
+  </div>
+</body>
+</html>

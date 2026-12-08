@@ -1,0 +1,68 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Capturas</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="top">
+
+    <img src="../../assets/icon32.png" alt="">
+    <div class="titles">
+      <strong>MeshCo3D</strong>
+      <span id="sub">Nenhum arquivo.</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <input id="search" type="search" placeholder="Buscar modelo.">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="scene" id="scene">Sem cena 3D detectada nesta página.</div>
+
+  <div class="toolbar">
+    <button id="btn-glb" class="btn">Exportar .glb</button>
+    <button id="btn-obj" class="btn">Exportar .obj</button>
+    <button id="btn-scan" class="btn ghost">Escanear</button>
+    <button id="btn-open" class="btn ghost" title="Abrir um modelo do disco (Ctrl+O)">Abrir Modelo</button>
+    <label class="switch-row" title="Mostrar/Ocultar Esqueleto">
+      <span class="switch-label">Mostrar/Ocultar Esqueleto</span>
+      <input id="opt-rig" type="checkbox" role="switch" checked aria-label="Mostrar/Ocultar Esqueleto">
+      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+    </label>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty">Nada capturado ainda.<br><span>Dê play no modelo 3D da página.</span></p>
+
+  <footer class="foot">
+    <button id="btn-all" class="btn">Baixar tudo</button>
+    <button id="btn-clear" class="btn ghost">Limpar</button>
+    <button id="btn-folder" class="btn ghost">Downloads</button>
+  </footer>
+
+  <script>
+  /* Android: a ponte é o objeto BP3D (addJavascriptInterface) — emula aqui o
+     window.chrome.webview do WebView2, antes do panel.js ler o host. */
+  (function (w) {
+    var c = w.chrome = w.chrome || {};
+    if (c.webview) return;
+    var ls = [];
+    c.webview = {
+      postMessage: function (m) { try { BP3D.post(String(m)); } catch (e) { } },
+      addEventListener: function (t, f) { ls.push(f); },
+      removeEventListener: function (t, f) { },
+      __deliver: function (s) {
+        var d = s;
+        try { d = typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { return; }
+        for (var i = 0; i < ls.length; i++) { try { ls[i]({ data: d }); } catch (e) { } }
+      }
+    };
+  })(window);
+  </script>
+  <script src="panel.js"></script>
+</body>
+</html>

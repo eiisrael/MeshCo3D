@@ -1,0 +1,429 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0b13;
+  --panel: #101018;
+  --line: #1f2433;
+  --text: #e8ecf8;
+  --dim: #94a3b8;
+  --accent: #7c3aed;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+#title {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
+}
+
+#badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #d8b4fe;
+  background: rgba(124, 58, 237, .18);
+  border: 1px solid rgba(124, 58, 237, .45);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.spacer { flex: 1 1 auto; }
+
+.tool {
+  font: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: #171725;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.tool:hover { color: #fff; border-color: #3b3b55; }
+
+.tool.on {
+  color: #fff;
+  background: rgba(124, 58, 237, .22);
+  border-color: rgba(124, 58, 237, .6);
+}
+
+/* área do modelo + painel: o painel ocupa espaço, não fica sobre a peça */
+#main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+#side {
+  flex: 0 0 clamp(112px, 20vw, 158px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 8px 8px 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 12px;
+  background: rgba(11, 11, 19, 0.92);
+  border: 1px solid var(--line);
+}
+
+#side.hide { display: none; }
+
+#side .grp { display: flex; flex-direction: column; gap: 6px; }
+
+#side .lbl {
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #6b7280;
+  padding-left: 2px;
+}
+
+#side .tool { width: 100%; text-align: left; padding: 7px 9px; }
+#side .tool:disabled { opacity: .45; cursor: default; }
+
+.riglist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .25);
+}
+
+.riglist:empty { display: none; }
+
+.riglist li {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: var(--dim);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.riglist li:hover { background: #171725; color: #fff; }
+.riglist li.on { background: rgba(124, 58, 237, .3); color: #fff; }
+
+#stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+#stage canvas { display: block; width: 100%; height: 100%; }
+
+.msg {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 70%;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(17, 17, 27, .92);
+  border: 1px solid var(--line);
+  color: var(--dim);
+}
+
+.msg.err {
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, .5);
+  background: rgba(40, 12, 12, .92);
+}
+
+#foot {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 11.5px;
+}
+
+#foot .hint { margin-left: auto; color: #6b7280; }
+
+/* nome do osso sob o mouse, quando o esqueleto gerado está visível */
+.tip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(8, 8, 15, .94);
+  border: 1px solid rgba(52, 211, 153, .45);
+  color: #d1fae5;
+  font: 600 12px/1.2 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: .02em;
+  box-shadow: 0 10px 24px -14px #000;
+  white-space: nowrap;
+  display: none;
+}
+
+.tip.on { display: block; }
+
+/* ---------- cara de Blender: cinza de viewport, painéis chapados, azul de destaque ---------- */
+:root {
+  --bg: #1d1d1d;
+  --panel: #282828;
+  --line: #141414;
+  --text: #e6e6e6;
+  --dim: #b0b0b0;
+  --accent: #4772b3;
+}
+
+#bar {
+  padding: 4px 10px;
+  height: 30px;
+  background: #2b2b2b;
+  border-bottom: 1px solid #141414;
+}
+
+#title { font-size: 12px; font-weight: 500; color: #dcdcdc; }
+
+#badge {
+  color: #cfe0ff;
+  background: rgba(71, 114, 179, .22);
+  border: 1px solid #4772b3;
+  border-radius: 3px;
+  font-size: 9.5px;
+}
+
+.tool {
+  background: #383838;
+  border: 1px solid #1d1d1d;
+  border-radius: 3px;
+  color: #ccc;
+  padding: 4px 8px;
+}
+
+.tool:hover { background: #454545; color: #fff; border-color: #1d1d1d; }
+.tool.on { background: #4772b3; border-color: #4772b3; color: #fff; }
+
+#main { gap: 1px; background: #141414; }
+
+#side {
+  flex: 0 0 clamp(150px, 22vw, 198px);
+  margin: 0;
+  padding: 8px;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background: #282828;
+  min-height: 0;    /* rola dentro do painel em vez de esticar a página */
+}
+
+#side .lbl {
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  color: #9a9a9a;
+  padding: 0 0 3px;
+  border-bottom: 1px solid #1d1d1d;
+}
+
+#side .tool { padding: 5px 7px; background: #333; }
+#side select.tool { background: #212121; color: #e0e0e0; }
+
+.riglist { background: #1f1f1f; border-color: #141414; border-radius: 3px; }
+.riglist li:hover { background: #383838; }
+.riglist li.on { background: #4772b3; }
+
+#stage { background: #1d1d1d; }
+
+.msg {
+  border-radius: 3px;
+  background: rgba(30, 30, 30, .94);
+  border: 1px solid #141414;
+  color: #c8c8c8;
+  font-size: 12px;
+}
+
+#foot {
+  background: #2b2b2b;
+  border-top: 1px solid #141414;
+  color: #9a9a9a;
+  font-size: 11px;
+}
+
+#foot .hint { color: #7a7a7a; }
+
+.tip {
+  border-radius: 3px;
+  background: rgba(20, 20, 20, .96);
+  border: 1px solid #4772b3;
+  color: #dce8ff;
+  font-size: 11.5px;
+}
+
+/* MeshCo3D • Meshinho — tema compartilhado do visualizador */
+:root {
+  color-scheme: dark;
+  --bg: #061723;
+  --panel: #0b2939;
+  --line: rgba(104, 223, 234, .18);
+  --text: #e8fbff;
+  --dim: #91b8c4;
+  --accent: #27c5d7;
+}
+html, body {
+  background: linear-gradient(150deg, #081f2e, #061722 66%, #071b28);
+  color: var(--text);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+#bar {
+  height: 42px;
+  padding: 6px 12px;
+  gap: 10px;
+  background: linear-gradient(100deg, rgba(13, 52, 69, .98), rgba(7, 31, 45, .98));
+  border-bottom: 1px solid rgba(104, 224, 234, .2);
+  box-shadow: 0 6px 22px -18px rgba(64, 222, 230, .7);
+}
+#title { color: #e6fcff; font-size: 13px; font-weight: 650; }
+#badge {
+  color: #bffff7;
+  background: rgba(41, 190, 204, .16);
+  border: 1px solid rgba(105, 234, 237, .36);
+  border-radius: 999px;
+  padding: 3px 9px;
+  letter-spacing: .08em;
+}
+.tool {
+  background: rgba(9, 40, 55, .92);
+  border: 1px solid rgba(107, 218, 230, .2);
+  border-radius: 9px;
+  color: #a1c5cf;
+  padding: 6px 10px;
+  transition: color .14s, background .14s, border-color .14s, transform .14s;
+}
+.tool:hover { background: rgba(34, 130, 147, .22); border-color: rgba(108, 232, 238, .48); color: #ecffff; }
+.tool:active { transform: translateY(1px); }
+.tool.on {
+  color: #05222d;
+  background: linear-gradient(135deg, #24b7cb, #68e8e7);
+  border-color: rgba(129, 247, 244, .76);
+  box-shadow: 0 5px 16px -12px rgba(67, 225, 231, .9), inset 0 1px 0 rgba(240, 255, 255, .28);
+}
+#main { gap: 1px; background: #061722; }
+#side {
+  flex: 0 0 clamp(150px, 22vw, 198px);
+  margin: 0;
+  padding: 10px;
+  gap: 11px;
+  border: 0;
+  border-left: 1px solid rgba(101, 222, 232, .14);
+  border-radius: 0;
+  background: linear-gradient(180deg, #0a2838, #081f2d);
+  min-height: 0;
+  scrollbar-color: #225d6c #071b27;
+}
+#side .lbl {
+  color: #82b4c0;
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  padding: 0 0 5px;
+  border-bottom: 1px solid rgba(101, 220, 231, .16);
+}
+#side .tool { width: 100%; text-align: left; padding: 6px 8px; }
+#side .tool:disabled { opacity: .42; }
+.riglist {
+  background: rgba(4, 22, 33, .78);
+  border-color: rgba(104, 217, 229, .18);
+  border-radius: 9px;
+}
+.riglist li { color: #9fc2cb; }
+.riglist li:hover { background: rgba(42, 160, 175, .18); color: #efffff; }
+.riglist li.on { background: rgba(33, 171, 190, .28); color: #e9ffff; }
+#stage {
+  background:
+    radial-gradient(62% 55% at 50% 42%, rgba(34, 158, 177, .08), transparent 75%),
+    linear-gradient(rgba(75, 195, 207, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(75, 195, 207, .025) 1px, transparent 1px),
+    #071a26;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+}
+.msg {
+  border-radius: 13px;
+  background: rgba(8, 33, 47, .94);
+  border: 1px solid rgba(103, 222, 232, .22);
+  color: #a0c4ce;
+  box-shadow: 0 18px 42px -28px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(220, 255, 255, .04);
+}
+.msg.err {
+  color: #ffd4c0;
+  border-color: rgba(255, 167, 113, .45);
+  background: rgba(51, 29, 25, .94);
+}
+#foot {
+  background: linear-gradient(90deg, #0b2939, #081f2d);
+  border-top: 1px solid rgba(100, 220, 232, .17);
+  color: #8fb8c4;
+}
+#foot .hint { color: #789eaa; }
+.tip {
+  border-radius: 8px;
+  background: rgba(5, 24, 36, .97);
+  border: 1px solid rgba(95, 226, 234, .48);
+  color: #cffffa;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .9);
+}
+button:focus-visible, select:focus-visible { outline: 2px solid rgba(115, 242, 240, .86); outline-offset: 2px; }
+::selection { background: rgba(40, 188, 204, .35); color: #f2ffff; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #071b27; }
+::-webkit-scrollbar-thumb { background: #1f5868; border-radius: 99px; border: 2px solid #071b27; }
+::-webkit-scrollbar-thumb:hover { background: #287f8c; }
+
+/* Iluminação aqua sob o cursor e scrollbars do tema MeshCo3D. */
+* { scrollbar-width:thin; scrollbar-color:#246a79 #071b27; }
+body::after { content:""; position:fixed; inset:0; z-index:90; pointer-events:none; opacity:0;
+  background:radial-gradient(270px circle at var(--mesh-pointer-x,50vw) var(--mesh-pointer-y,50vh),rgba(82,230,238,.12),transparent 74%);
+  transition:opacity .16s ease; }
+body.pointer-active::after { opacity:1; }
+@media (prefers-reduced-motion:reduce) { body::after { transition:none; } }
+/* Barra superior macOS do visualizador. */
+.mac-traffic { display:flex; align-items:center; gap:6px; flex:0 0 auto; margin-right:5px; }
+.mac-traffic span { width:11px; height:11px; border-radius:50%; display:block; box-shadow:inset 0 1px 1px rgba(255,255,255,.26),0 0 0 1px rgba(0,0,0,.2); }
+.mac-red { background:#ff5f57; }
+.mac-yellow { background:#ffbd2e; }
+.mac-green { background:#28c840; }
+#bar { position:relative; border-radius:0; }
+#title { letter-spacing:.18px; }
