@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src/web/assets/icon.svg" alt="Logo MeshCo3D" width="180">
+</p>
+
 # MeshCo3D
 
 O MeshCo3D é um navegador desktop para Windows voltado à exploração de páginas web, identificação de recursos 3D, visualização de modelos e fluxos locais de captura e exportação.
