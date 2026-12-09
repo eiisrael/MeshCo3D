@@ -50,14 +50,18 @@ internal static class RigFit
 		float num13 = ((num11 == 2) ? num : num3);
 		Quad quad = null;
 		bool flag3 = false;
-		if (num12 >= 1.1f * num2 && num13 <= 0.8f * num2)
+		int footClusters = 0;
+		if (num12 >= 0.3f * num2 && num13 <= 1.2f * num2)
 		{
 			quad = Analyze(mesh, num11, (num11 == 2) ? min[2] : min[0], (num11 == 2) ? max[2] : max[0], num2, min[1]);
-			flag3 = quad.Belly >= 0.18f * num2 && quad.Groups >= 2 && quad.Groups <= 4;
+			footClusters = CountFootClusters(mesh, min[1], num2);
+			bool bodyProfile = quad.Belly >= min[1] + 0.18f * num2 &&
+				quad.Groups >= 2 && quad.Groups <= 4;
+			flag3 = bodyProfile && footClusters >= 3;
 		}
 		GeoKind geoKind = new GeoKind();
 		string text = F(num) + " x " + F(num2) + " x " + F(num3);
-		Log.W("classe: dims=" + num.ToString("0.####", CultureInfo.InvariantCulture) + "x" + num2.ToString("0.####", CultureInfo.InvariantCulture) + "x" + num3.ToString("0.####", CultureInfo.InvariantCulture) + " topW=" + F(num4) + " chest=" + F(num5) + " bracosAbertos=" + s.ArmsOut + " cabecaEstreita=" + flag + " ombro=" + F(num8) + " cintura=" + F(num7));
+		Log.W("classe: dims=" + num.ToString("0.####", CultureInfo.InvariantCulture) + "x" + num2.ToString("0.####", CultureInfo.InvariantCulture) + "x" + num3.ToString("0.####", CultureInfo.InvariantCulture) + " topW=" + F(num4) + " chest=" + F(num5) + " bracosAbertos=" + s.ArmsOut + " cabecaEstreita=" + flag + " patasBaixas=" + footClusters + " ombro=" + F(num8) + " cintura=" + F(num7));
 		if ((s.ArmsOut || (flag && flag2 && num2 >= 1.4f * num3)) && num2 >= 1.05f * num3 && num2 >= 0.55f * num)
 		{
 			geoKind.Kind = "humanoide";
@@ -80,6 +84,127 @@ internal static class RigFit
 			geoKind.Detail = "geometria " + text + " · peça compacta: rig rígido de 1 osso raiz";
 		}
 		return geoKind;
+	}
+
+	// Detects the four separated foot/ankle regions in a low horizontal
+	// slice. This is intentionally geometric: two clusters indicate a biped,
+	// while three or four robust clusters support a quadruped classification.
+	private static int CountFootClusters(G3 mesh, float minY, float height)
+	{
+		const int gridSize = 24;
+		if (mesh == null || mesh.P == null || mesh.P.Count < 3 || height <= 0.0001f)
+		{
+			return 0;
+		}
+
+		mesh.Bounds(out var min, out var max);
+		float widthX = Math.Max(max[0] - min[0], 0.0001f);
+		float widthZ = Math.Max(max[2] - min[2], 0.0001f);
+		float cutoffY = minY + height * 0.14f;
+		int[] occupiedCounts = new int[gridSize * gridSize];
+		int pointCount = 0;
+
+		for (int i = 0; i + 2 < mesh.P.Count; i += 3)
+		{
+			float y = mesh.P[i + 1];
+			if (y > cutoffY)
+			{
+				continue;
+			}
+
+			int x = (int)((mesh.P[i] - min[0]) / widthX * (gridSize - 1));
+			int z = (int)((mesh.P[i + 2] - min[2]) / widthZ * (gridSize - 1));
+			x = Math.Min(Math.Max(x, 0), gridSize - 1);
+			z = Math.Min(Math.Max(z, 0), gridSize - 1);
+			occupiedCounts[z * gridSize + x]++;
+			pointCount++;
+		}
+
+		if (pointCount < 24)
+		{
+			return 0;
+		}
+
+		bool[] expanded = new bool[gridSize * gridSize];
+		bool[] visited = new bool[gridSize * gridSize];
+		for (int z = 0; z < gridSize; z++)
+		{
+			for (int x = 0; x < gridSize; x++)
+			{
+				if (occupiedCounts[z * gridSize + x] == 0)
+				{
+					continue;
+				}
+				for (int dz = -1; dz <= 1; dz++)
+				{
+					for (int dx = -1; dx <= 1; dx++)
+					{
+						int nx = x + dx;
+						int nz = z + dz;
+						if (nx >= 0 && nx < gridSize && nz >= 0 && nz < gridSize)
+						{
+							expanded[nz * gridSize + nx] = true;
+						}
+					}
+				}
+			}
+		}
+
+		int minimumSupport = Math.Max(4, (int)Math.Ceiling(pointCount * 0.025f));
+		int clusters = 0;
+		Queue<int> queue = new Queue<int>();
+
+		for (int seed = 0; seed < expanded.Length; seed++)
+		{
+			if (!expanded[seed] || visited[seed])
+			{
+				continue;
+			}
+
+			queue.Clear();
+			queue.Enqueue(seed);
+			visited[seed] = true;
+			int support = 0;
+			int occupiedCells = 0;
+
+			while (queue.Count > 0)
+			{
+				int current = queue.Dequeue();
+				support += occupiedCounts[current];
+				if (occupiedCounts[current] > 0)
+				{
+					occupiedCells++;
+				}
+
+				int cx = current % gridSize;
+				int cz = current / gridSize;
+				for (int dz = -1; dz <= 1; dz++)
+				{
+					for (int dx = -1; dx <= 1; dx++)
+					{
+						int nx = cx + dx;
+						int nz = cz + dz;
+						if (nx < 0 || nx >= gridSize || nz < 0 || nz >= gridSize)
+						{
+							continue;
+						}
+						int next = nz * gridSize + nx;
+						if (expanded[next] && !visited[next])
+						{
+							visited[next] = true;
+							queue.Enqueue(next);
+						}
+					}
+				}
+			}
+
+			if (occupiedCells >= 3 && support >= minimumSupport)
+			{
+				clusters++;
+			}
+		}
+
+		return clusters;
 	}
 
 	private static List<float> CollectXs(G3 mesh, float yc)
@@ -427,45 +552,278 @@ internal static class RigFit
 
 	private static List<RigBone> BuildHumanoidOf(G3 mesh, string prefix, Shape s, out string detail)
 	{
-		detail = "esqueleto humanoide (T-pose) · " + s.Describe();
 		if (!s.Valid)
 		{
+			detail = "esqueleto humanoide com propor\u00e7\u00f5es seguras | " + s.Describe();
 			return Rig.Humanoid(s.Height, 0f, prefix.Length > 0);
 		}
+
+		s.LeftArm = EstimateArmPose(mesh, s, 1f);
+		s.RightArm = EstimateArmPose(mesh, s, -1f);
+		detail = "esqueleto humanoide com pose dos bra\u00e7os ajustada pela malha | " + s.Describe();
+
 		List<RigBone> list = new List<RigBone>();
 		float height = s.Height;
-		int num = Add(list, prefix + "Hips", -1, 0f, s.HipsY * height, 0f);
-		float num2 = s.NeckY * height - s.HipsY * height;
-		if (num2 < 0.1f * height)
+		float bodyCenterX = s.CenterX;
+		int hips = Add(list, prefix + "Hips", -1, bodyCenterX, s.HipsY * height, 0f);
+		float torsoLength = s.NeckY * height - s.HipsY * height;
+		if (torsoLength < 0.1f * height)
 		{
-			num2 = 0.3f * height;
+			torsoLength = 0.3f * height;
 		}
-		int parent = Add(list, prefix + "Spine", num, 0f, s.HipsY * height + num2 * 0.22f, 0f);
-		int parent2 = Add(list, prefix + "Spine1", parent, 0f, s.HipsY * height + num2 * 0.5f, 0f);
-		int num3 = Add(list, prefix + "Spine2", parent2, 0f, s.HipsY * height + num2 * 0.78f, 0f);
-		int parent3 = Add(list, prefix + "Neck", num3, 0f, s.NeckY * height, 0f);
-		int parent4 = Add(list, prefix + "Head", parent3, 0f, s.HeadY * height, 0f);
-		Add(list, prefix + "HeadTop_End", parent4, 0f, s.HeadTopY * height, 0f);
-		Side(list, prefix, "Left", 1f, num3, num, s);
-		Side(list, prefix, "Right", -1f, num3, num, s);
+		int spine = Add(list, prefix + "Spine", hips, bodyCenterX, s.HipsY * height + torsoLength * 0.22f, 0f);
+		int spine1 = Add(list, prefix + "Spine1", spine, bodyCenterX, s.HipsY * height + torsoLength * 0.5f, 0f);
+		int chest = Add(list, prefix + "Spine2", spine1, bodyCenterX, s.HipsY * height + torsoLength * 0.78f, 0f);
+		int neck = Add(list, prefix + "Neck", chest, bodyCenterX, s.NeckY * height, 0f);
+		int head = Add(list, prefix + "Head", neck, bodyCenterX, s.HeadY * height, 0f);
+		Add(list, prefix + "HeadTop_End", head, bodyCenterX, s.HeadTopY * height, 0f);
+
+		Side(list, prefix, "Left", 1f, chest, hips, s.LeftArm, s);
+		Side(list, prefix, "Right", -1f, chest, hips, s.RightArm, s);
 		return list;
 	}
 
-	private static void Side(List<RigBone> b, string p, string side, float dir, int spine2, int hips, Shape s)
+	private static void Side(List<RigBone> b, string p, string side, float dir, int spine2, int hips, ArmPose arm, Shape s)
 	{
 		float height = s.Height;
-		float y = s.ArmY * height;
-		int parent = Add(b, p + side + "Shoulder", spine2, dir * s.ShoulderX * height, y, 0f);
-		int parent2 = Add(b, p + side + "Arm", parent, dir * s.ArmX * height, y, 0f);
-		float num = s.ArmX + (s.HandX - s.ArmX) * 0.55f;
-		int parent3 = Add(b, p + side + "ForeArm", parent2, dir * num * height, y, 0f);
-		Add(b, p + side + "Hand", parent3, dir * s.HandX * height, y, 0f);
-		float x = dir * s.LegX * height;
-		int parent4 = Add(b, p + side + "UpLeg", hips, x, s.HipsY * height - 0.02f * height, 0f);
-		int parent5 = Add(b, p + side + "Leg", parent4, x, s.KneeY * height, 0f);
-		int parent6 = Add(b, p + side + "Foot", parent5, x, s.AnkleY * height, 0f);
-		Add(b, p + side + "ToeBase", parent6, x, Math.Max(s.AnkleY * 0.35f, 0.012f) * height, s.ToeZ * height);
+		if (arm == null)
+		{
+			arm = EstimateArmPose(null, s, dir);
+		}
+
+		int shoulder = Add(b, p + side + "Shoulder", spine2,
+			s.CenterX + dir * arm.ShoulderX * height, arm.ShoulderY * height, 0f);
+		int upperArm = Add(b, p + side + "Arm", shoulder,
+			s.CenterX + dir * arm.ArmX * height, arm.ArmY * height, 0f);
+		int elbow = Add(b, p + side + "ForeArm", upperArm,
+			s.CenterX + dir * arm.ElbowX * height, arm.ElbowY * height, 0f);
+		Add(b, p + side + "Hand", elbow,
+			s.CenterX + dir * arm.HandX * height, arm.HandY * height, 0f);
+
+		float x = s.CenterX + dir * s.LegX * height;
+		int upperLeg = Add(b, p + side + "UpLeg", hips, x, s.HipsY * height - 0.02f * height, 0f);
+		int lowerLeg = Add(b, p + side + "Leg", upperLeg, x, s.KneeY * height, 0f);
+		int foot = Add(b, p + side + "Foot", lowerLeg, x, s.AnkleY * height, 0f);
+		Add(b, p + side + "ToeBase", foot, x, Math.Max(s.AnkleY * 0.35f, 0.012f) * height, s.ToeZ * height);
 	}
+
+	private static ArmPose EstimateArmPose(G3 mesh, Shape shape, float side)
+	{
+		float height = Math.Max(shape.Height, 0.0001f);
+		float shoulderX = Clamp(shape.ShoulderX, 0.035f, 0.15f);
+		float shoulderY = Clamp(shape.NeckY - 0.045f, 0.68f, 0.91f);
+		if (shape.ArmsOut)
+		{
+			shoulderY = Clamp((shoulderY + shape.ArmY) * 0.5f, 0.68f, 0.92f);
+		}
+
+		float bestScore = float.MinValue;
+		float bestAngle = shape.ArmsOut ? 0f : -38f;
+		float bestLength = shape.ArmsOut
+			? Clamp(shape.HandX - shoulderX, 0.30f, 0.58f)
+			: 0.46f;
+		float bestStartY = shoulderY;
+		int bestCoverage = 0;
+		float bestMeanRadius = 0f;
+		float[] bestStationRadii = new float[7];
+		bool[] bestStationValid = new bool[7];
+
+		int vertexCount = (mesh == null || mesh.P == null) ? 0 : mesh.P.Count / 3;
+		if (vertexCount >= 48)
+		{
+			int stride = Math.Max(1, vertexCount / 6000);
+			const int stations = 7;
+			float[] radii = new float[96];
+
+			for (int yOffset = -1; yOffset <= 1; yOffset++)
+			{
+				float startY = Clamp(shoulderY + yOffset * 0.025f, 0.68f, 0.91f);
+				for (int degrees = -85; degrees <= 25; degrees += 5)
+				{
+					double radians = degrees * Math.PI / 180.0;
+					float dirX = (float)Math.Cos(radians);
+					float dirY = (float)Math.Sin(radians);
+
+					for (int lengthStep = 0; lengthStep < 8; lengthStep++)
+					{
+						float length = 0.32f + lengthStep * 0.04f;
+						int covered = 0;
+						int totalSupport = 0;
+						float radiusSum = 0f;
+						float radiusSquareSum = 0f;
+						float[] currentStationRadii = new float[stations];
+						bool[] currentStationValid = new bool[stations];
+
+						for (int station = 0; station < stations; station++)
+						{
+							float t = 0.18f + station * 0.12f;
+							float targetAlong = length * t;
+							float halfAlong = length * 0.075f + 0.008f;
+							int count = 0;
+
+							for (int vertex = 0; vertex < vertexCount; vertex += stride)
+							{
+								int offset = vertex * 3;
+								float vx = side * (mesh.P[offset] - shape.CenterX) / height;
+								float vy = mesh.P[offset + 1] / height;
+								float vz = mesh.P[offset + 2] / height;
+
+								float relX = vx - shoulderX;
+								float relY = vy - startY;
+								float along = relX * dirX + relY * dirY;
+								if (Math.Abs(along - targetAlong) > halfAlong)
+								{
+									continue;
+								}
+
+								float perpendicular = -relX * dirY + relY * dirX;
+								float radial = (float)Math.Sqrt(perpendicular * perpendicular + vz * vz);
+								if (radial < 0.004f || radial > 0.105f)
+								{
+									continue;
+								}
+
+								if (count < radii.Length)
+								{
+									radii[count] = radial;
+								}
+								else
+								{
+									long hash = ((long)(count + 1) * 1103515245L + 12345L) & 0x7fffffffL;
+									int sampleIndex = (int)(hash % (count + 1));
+									if (sampleIndex < radii.Length)
+									{
+										radii[sampleIndex] = radial;
+									}
+								}
+								count++;
+							}
+
+							if (count >= 2)
+							{
+								int stored = Math.Min(count, radii.Length);
+								Array.Sort(radii, 0, stored);
+								float median = radii[stored / 2];
+								if (median <= 0.09f)
+								{
+									covered++;
+									totalSupport += Math.Min(count, 12);
+									radiusSum += median;
+									radiusSquareSum += median * median;
+									currentStationRadii[station] = median;
+									currentStationValid[station] = true;
+								}
+							}
+						}
+
+						if (covered < 5)
+						{
+							continue;
+						}
+
+						float meanRadius = radiusSum / covered;
+						float variance = Math.Max(0f, radiusSquareSum / covered - meanRadius * meanRadius);
+						float deviation = (float)Math.Sqrt(variance);
+						float score = covered * 2.2f +
+							totalSupport * 0.035f -
+							meanRadius * 9f -
+							deviation * 8f -
+							Math.Abs(degrees) * (shape.ArmsOut ? 0.006f : 0.001f);
+
+						if (score > bestScore)
+						{
+							bestScore = score;
+							bestAngle = degrees;
+							bestLength = length;
+							bestStartY = startY;
+							bestCoverage = covered;
+							bestMeanRadius = meanRadius;
+							Array.Copy(currentStationRadii, bestStationRadii, stations);
+							Array.Copy(currentStationValid, bestStationValid, stations);
+						}
+					}
+				}
+			}
+		}
+
+		bool detected = bestCoverage >= 5 && bestMeanRadius <= 0.075f && bestScore > 10.5f;
+		if (!detected)
+		{
+			bestAngle = shape.ArmsOut ? 0f : -38f;
+			bestLength = shape.ArmsOut
+				? Clamp(shape.HandX - shoulderX, 0.30f, 0.58f)
+				: 0.46f;
+			bestStartY = shoulderY;
+		}
+
+		float elbowT = detected ? EstimateElbowFraction(bestStationRadii, bestStationValid) : 0.54f;
+		double finalRadians = bestAngle * Math.PI / 180.0;
+		float dx = (float)Math.Cos(finalRadians);
+		float dy = (float)Math.Sin(finalRadians);
+		float armT = Clamp(elbowT * 0.52f, 0.22f, 0.34f);
+		float handT = 0.96f;
+
+		ArmPose pose = new ArmPose();
+		pose.ShoulderX = shoulderX;
+		pose.ShoulderY = bestStartY;
+		pose.ArmX = Clamp(shoulderX + dx * bestLength * armT, 0.015f, 0.85f);
+		pose.ArmY = Clamp(bestStartY + dy * bestLength * armT, 0.04f, 0.96f);
+		pose.ElbowX = Clamp(shoulderX + dx * bestLength * elbowT, 0.015f, 0.90f);
+		pose.ElbowY = Clamp(bestStartY + dy * bestLength * elbowT, 0.035f, 0.96f);
+		pose.HandX = Clamp(shoulderX + dx * bestLength * handT, 0.015f, 0.95f);
+		pose.HandY = Clamp(bestStartY + dy * bestLength * handT, 0.025f, 0.96f);
+		pose.ElbowT = elbowT;
+		pose.AngleDegrees = bestAngle;
+		pose.Detected = detected;
+		pose.Confidence = detected
+			? Clamp((bestCoverage / 7f) * (1f - bestMeanRadius / 0.12f), 0f, 1f)
+			: 0f;
+		return pose;
+	}
+
+	private static float EstimateElbowFraction(float[] radii, bool[] valid)
+	{
+		float bestDrop = 0f;
+		int bestTransition = -1;
+		for (int station = 2; station <= 4; station++)
+		{
+			if (!valid[station - 1] || !valid[station])
+			{
+				continue;
+			}
+
+			float upperRadius = radii[station - 1];
+			float lowerRadius = radii[station];
+			if (upperRadius <= 0.0001f)
+			{
+				continue;
+			}
+
+			float drop = (upperRadius - lowerRadius) / upperRadius;
+			if (drop > bestDrop)
+			{
+				bestDrop = drop;
+				bestTransition = station;
+			}
+		}
+
+		// A meaningful volume reduction often marks the elbow-to-forearm transition.
+		// Otherwise keep a conservative anatomical midpoint rather than overfitting noise.
+		if (bestTransition >= 0 && bestDrop >= 0.14f)
+		{
+			float transitionT = 0.18f + (bestTransition - 0.5f) * 0.12f;
+			return Clamp(transitionT, 0.44f, 0.68f);
+		}
+
+		return 0.54f;
+	}
+
+	private static float Clamp(float value, float min, float max)
+	{
+		return Math.Min(Math.Max(value, min), max);
+	}
+
+
 
 	private static int Add(List<RigBone> list, string name, int parent, float x, float y, float z)
 	{
@@ -477,6 +835,51 @@ internal static class RigFit
 		rigBone.Z = z;
 		list.Add(rigBone);
 		return list.Count - 1;
+	}
+
+	private static float EstimateBodyCenterX(G3 mesh, float minY, float height)
+	{
+		if (mesh == null || mesh.P == null || height <= 0.0001f)
+		{
+			return 0f;
+		}
+
+		List<float> samples = new List<float>();
+		int vertexCount = mesh.P.Count / 3;
+		for (int i = 0; i < vertexCount; i++)
+		{
+			float y = (mesh.P[i * 3 + 1] - minY) / height;
+			if (y >= 0.42f && y <= 0.68f)
+			{
+				samples.Add(mesh.P[i * 3]);
+			}
+		}
+
+		if (samples.Count < 16)
+		{
+			samples.Clear();
+			for (int i = 0; i < vertexCount; i++)
+			{
+				float y = (mesh.P[i * 3 + 1] - minY) / height;
+				if (y >= 0.35f && y <= 0.75f)
+				{
+					samples.Add(mesh.P[i * 3]);
+				}
+			}
+		}
+
+		if (samples.Count < 16)
+		{
+			return 0f;
+		}
+
+		samples.Sort();
+		int middle = samples.Count / 2;
+		if ((samples.Count & 1) != 0)
+		{
+			return samples[middle];
+		}
+		return (samples[middle - 1] + samples[middle]) * 0.5f;
 	}
 
 	public static Shape Measure(G3 mesh)
@@ -519,12 +922,14 @@ internal static class RigFit
 			shape.Valid = false;
 			return shape;
 		}
+		shape.CenterX = EstimateBodyCenterX(mesh, num2, num8);
 		float[] array = new float[96];
 		float[] array2 = new float[96];
 		float[] array3 = new float[96];
 		float[] array4 = new float[96];
 		int[] array5 = new int[96];
 		float[] array6 = new float[96];
+		List<float>[] bandAbsX = new List<float>[96];
 		for (int j = 0; j < 96; j++)
 		{
 			array[j] = float.MaxValue;
@@ -535,7 +940,7 @@ internal static class RigFit
 		}
 		for (int k = 0; k < num; k++)
 		{
-			float num9 = mesh.P[k * 3];
+			float num9 = mesh.P[k * 3] - shape.CenterX;
 			float num10 = mesh.P[k * 3 + 1];
 			float num11 = mesh.P[k * 3 + 2];
 			int num12 = (int)((num10 - num2) / num8 * 95f);
@@ -569,11 +974,38 @@ internal static class RigFit
 				array6[num12] = num13;
 			}
 			array5[num12]++;
+			if (bandAbsX[num12] == null)
+			{
+				bandAbsX[num12] = new List<float>(16);
+			}
+			bandAbsX[num12].Add(num13);
 		}
 		float[] array7 = new float[96];
 		for (int l = 0; l < 96; l++)
 		{
-			array7[l] = ((array5[l] == 0) ? 0f : (Math.Max(0f - array[l], array2[l]) / num8));
+			if (array5[l] == 0)
+			{
+				array7[l] = 0f;
+				continue;
+			}
+			List<float> samples = bandAbsX[l];
+			if (samples != null && samples.Count >= 12)
+			{
+				samples.Sort();
+				int percentileIndex = (int)Math.Floor((samples.Count - 1) * 0.99f);
+				array7[l] = samples[percentileIndex] / num8;
+			}
+			else
+			{
+				array7[l] = Math.Max(0f - array[l], array2[l]) / num8;
+			}
+		}
+		float[] rawProfile = (float[])array7.Clone();
+		for (int l = 0; l < 96; l++)
+		{
+			float previous = rawProfile[Math.Max(0, l - 1)];
+			float next = rawProfile[Math.Min(95, l + 1)];
+			array7[l] = (previous + 2f * rawProfile[l] + next) * 0.25f;
 		}
 		float num14 = 0f;
 		for (int m = 0; m < 96; m++)
@@ -620,7 +1052,7 @@ internal static class RigFit
 		float num20 = 0.015f * num8;
 		for (int num21 = 0; num21 < num; num21++)
 		{
-			float value = mesh.P[num21 * 3];
+			float value = mesh.P[num21 * 3] - shape.CenterX;
 			float num22 = mesh.P[num21 * 3 + 1] - num2;
 			if (!(num22 < 0.25f * num8) && !(num22 > 0.72f * num8) && !(Math.Abs(value) > num20))
 			{
@@ -646,7 +1078,7 @@ internal static class RigFit
 			float num30 = (mesh.P[num29 * 3 + 1] - num2) / num8;
 			if (!(num30 < 0.08f) && !(num30 > 0.22f))
 			{
-				float num31 = mesh.P[num29 * 3];
+				float num31 = mesh.P[num29 * 3] - shape.CenterX;
 				if (num31 < (0f - num24) * num8 * 0.5f)
 				{
 					num25 += 0f - num31;
@@ -704,7 +1136,35 @@ internal static class RigFit
 		shape.KneeY = num37;
 		shape.HipsY = val3;
 		float num38 = ((Math.Abs(num5) >= Math.Abs(num4)) ? num5 : num4);
-		shape.ToeZ = num38 / num8 * 0.55f;
+		float footMinZ = float.MaxValue;
+		float footMaxZ = float.MinValue;
+		for (int foot = 0; foot < num; foot++)
+		{
+			float footY = (mesh.P[foot * 3 + 1] - num2) / num8;
+			float footX = Math.Abs(mesh.P[foot * 3] - shape.CenterX) / num8;
+			if (footY <= 0.16f && footX <= Math.Max(0.18f, shape.LegX * 2.2f))
+			{
+				float footZ = mesh.P[foot * 3 + 2];
+				if (footZ < footMinZ) footMinZ = footZ;
+				if (footZ > footMaxZ) footMaxZ = footZ;
+			}
+		}
+		float toeMagnitude = num38;
+		float toeSign = 1f;
+		if (footMinZ != float.MaxValue && footMaxZ != float.MinValue)
+		{
+			if (Math.Abs(footMinZ) >= Math.Abs(footMaxZ))
+			{
+				toeMagnitude = Math.Abs(footMinZ);
+				toeSign = -1f;
+			}
+			else
+			{
+				toeMagnitude = Math.Abs(footMaxZ);
+				toeSign = 1f;
+			}
+		}
+		shape.ToeZ = toeSign * Math.Min(Math.Max(toeMagnitude / num8 * 0.45f, 0.012f), 0.16f);
 		float num39 = 0.86f;
 		float num40 = float.MaxValue;
 		for (int num41 = 0; num41 < 96; num41++)

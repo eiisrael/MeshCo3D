@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -39,6 +40,20 @@ internal class TabCtx
 	public string ViewerUrl = "";
 
 	public byte[] ViewerBytes;
+
+	// Decoded, uncompressed GLB generated from the live Three.js scene for native rigging.
+	public byte[] RigSourceBytes;
+
+	// Original source skeleton retained so Rig Automatic restores it after a reset.
+	public List<RigBone> RigSourceBones;
+
+	public MemoryStream RigSourceStream;
+
+	public int RigSourceExpectedBytes;
+
+	public bool RigSourcePending;
+
+	public string RigSourceAction = "auto";
 
 	public List<RigBone> Rig;
 

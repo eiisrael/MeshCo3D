@@ -1899,6 +1899,78 @@ _collapseRgbTimer = new Timer();
 				}
 				return;
 			}
+			case "rig-source-skeleton":
+				ApplyViewerSkeleton(tab, dictionary);
+				return;
+			case "rig-source-begin":
+			{
+				int expected = Int(dictionary, "bytes");
+				if (expected < 20 || expected > 128 * 1024 * 1024)
+				{
+					AbortRigSource(tab, "tamanho da geometria descomprimida inválido");
+					return;
+				}
+				tab.RigSourceStream?.Dispose();
+				tab.RigSourceStream = new MemoryStream(Math.Min(expected, 16 * 1024 * 1024));
+				tab.RigSourceExpectedBytes = expected;
+				Log.W("rig: recebendo GLB descomprimido (" + expected + " B)");
+				return;
+			}
+			case "rig-source-chunk":
+			{
+				if (tab.RigSourceStream == null || tab.RigSourceExpectedBytes <= 0)
+				{
+					return;
+				}
+				try
+				{
+					byte[] chunk = Convert.FromBase64String(Str(dictionary, "data"));
+					if (tab.RigSourceStream.Length + chunk.Length > tab.RigSourceExpectedBytes)
+					{
+						AbortRigSource(tab, "os blocos da geometria excederam o tamanho anunciado");
+						return;
+					}
+					tab.RigSourceStream.Write(chunk, 0, chunk.Length);
+				}
+				catch (Exception ex)
+				{
+					AbortRigSource(tab, "falha ao receber a geometria: " + ex.Message);
+				}
+				return;
+			}
+			case "rig-source-end":
+			{
+				if (tab.RigSourceStream == null)
+				{
+					AbortRigSource(tab, "a transferência da geometria terminou sem início");
+					return;
+				}
+				byte[] decoded = tab.RigSourceStream.ToArray();
+				int expected = tab.RigSourceExpectedBytes;
+				tab.RigSourceStream.Dispose();
+				tab.RigSourceStream = null;
+				tab.RigSourceExpectedBytes = 0;
+				if (decoded.Length != expected)
+				{
+					AbortRigSource(tab, "geometria incompleta (" + decoded.Length + "/" + expected + " B)");
+					return;
+				}
+				tab.RigSourceBytes = decoded;
+				tab.RigSourcePending = false;
+				Log.W("rig: GLB sem Meshopt recebido (" + decoded.Length + " B)");
+				string action = tab.RigSourceAction ?? "auto";
+				tab.RigSourceAction = "auto";
+				if (action == "humanoid") ForceHumanoid(tab);
+				else if (action == "show") ShowRig(tab);
+				else AutoRig(tab);
+				return;
+			}
+			case "rig-source-error":
+				AbortRigSource(tab, Str(dictionary, "text"));
+				return;
+			case "rig-source-warning":
+				Log.W("rig: " + Str(dictionary, "text"));
+				return;
 			case "viewer-fail":
 			{
 				string text8 = Str(dictionary, "text");
@@ -1907,7 +1979,8 @@ _collapseRgbTimer = new Timer();
 				return;
 			}
 			case "viewer-rig":
-				ShowRig(tab);
+				if (tab.RigSourceBytes == null || tab.RigSourceBytes.Length == 0) RequestRigSource(tab, "show");
+				else ShowRig(tab);
 				return;
 			case "rig-done":
 				Log.W("rig: visualizador desenhou " + Str(dictionary, "bones") + " osso(s)");
@@ -1966,7 +2039,7 @@ _collapseRgbTimer = new Timer();
 					else if (text3 == "fbx" && flag)
 					{
 						int maxTriangles = (dictionary.ContainsKey("tris") ? Int(dictionary, "tris") : _settings.fbxTriangles);
-						bytes = Program.FbxFromGlbStatic(tab.ViewerBytes, Path.GetFileNameWithoutExtension(string.IsNullOrEmpty(tab.ViewerName) ? "modelo" : tab.ViewerName), out info, RigDrawnOnly(tab), maxTriangles, LoadAnim(Str(dictionary, "anim")));
+						bytes = Program.FbxFromGlbStatic(RigGeometryBytesOf(tab), Path.GetFileNameWithoutExtension(string.IsNullOrEmpty(tab.ViewerName) ? "modelo" : tab.ViewerName), out info, RigDrawnOnly(tab), maxTriangles, LoadAnim(Str(dictionary, "anim")));
 					}
 					else
 					{
@@ -1980,7 +2053,7 @@ _collapseRgbTimer = new Timer();
 							{
 								break;
 							}
-							G3 g = GltfRead.Load(tab.ViewerBytes);
+							G3 g = GltfRead.Load(RigGeometryBytesOf(tab));
 							string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(string.IsNullOrEmpty(tab.ViewerName) ? "modelo" : tab.ViewerName);
 							if (text3 == "obj")
 							{
@@ -2489,6 +2562,7 @@ _collapseRgbTimer = new Timer();
 		{
 			return;
 		}
+		ResetRigSource(tab);
 		try
 		{
 			FileInfo fileInfo = new FileInfo(path);
@@ -2522,6 +2596,7 @@ _collapseRgbTimer = new Timer();
 		TabCtx tabCtx = NewViewerTab();
 		if (tabCtx != null)
 		{
+			ResetRigSource(tabCtx);
 			tabCtx.ViewerName = a.name;
 			tabCtx.ViewerFormat = (a.format ?? "").ToLowerInvariant();
 			tabCtx.ViewerUrl = a.url ?? "";
@@ -2538,6 +2613,7 @@ _collapseRgbTimer = new Timer();
 			TabCtx tabCtx = NewViewerTab();
 			if (tabCtx != null)
 			{
+				ResetRigSource(tabCtx);
 				string text = FileNameFromUrl(url);
 				string text2 = Path.GetExtension(text ?? "").TrimStart('.').ToLowerInvariant();
 				tabCtx.ViewerName = (string.IsNullOrEmpty(text) ? "modelo" : text);
@@ -3328,17 +3404,22 @@ _collapseRgbTimer = new Timer();
 
 	private byte[] GlbForDownload(TabCtx tab, out string info)
 	{
+		byte[] source = RigGeometryBytesOf(tab);
+		if (source == null || source.Length == 0)
+		{
+			throw new Exception("geometria do modelo indisponível para exportar o esqueleto");
+		}
 		List<RigBone> list = DrawnRigOf(CacheKeyOf(tab));
 		if (list != null && list.Count > 0)
 		{
-			return GlbSkin.Apply(tab.ViewerBytes, CloneBones(list), out info);
+			return GlbSkin.Apply(source, CloneBones(list), out info);
 		}
-		if (GlbSkin.HasSkin(tab.ViewerBytes))
+		if (GlbSkin.HasSkin(source))
 		{
-			info = "arquivo original, com o esqueleto que já vinha";
-			return tab.ViewerBytes;
+			info = "arquivo convertido para GLB sem compressão, com o esqueleto existente";
+			return source;
 		}
-		return GlbSkin.Apply(tab.ViewerBytes, out info);
+		return GlbSkin.Apply(source, out info);
 	}
 
 	private List<RigBone> RigDrawnOnly(TabCtx tab)
@@ -3365,27 +3446,181 @@ _collapseRgbTimer = new Timer();
 		return null;
 	}
 
+
+	private void ApplyViewerSkeleton(TabCtx tab, Dictionary<string, object> message)
+	{
+		object[] entries = GltfRead.Arr(message, "bones");
+		if (tab == null || entries == null || entries.Length < 3 || entries.Length > 512)
+		{
+			Log.W("rig: hierarquia existente recusada (contagem inválida)");
+			return;
+		}
+
+		List<RigBone> bones = new List<RigBone>(entries.Length);
+		HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+		for (int i = 0; i < entries.Length; i++)
+		{
+			Dictionary<string, object> entry = GltfRead.AsDict(entries[i]);
+			if (entry == null)
+			{
+				Log.W("rig: hierarquia existente recusada (osso inválido no índice " + i + ")");
+				return;
+			}
+
+			RigBone bone = new RigBone();
+			string name = GltfRead.ToS(GltfRead.Get(entry, "name"));
+			if (string.IsNullOrWhiteSpace(name)) name = "Bone_" + (i + 1);
+			string unique = name;
+			int suffix = 2;
+			while (!names.Add(unique)) unique = name + "_" + suffix++;
+			bone.Name = unique;
+			bone.Parent = GltfRead.ToI(GltfRead.Get(entry, "parent"), -1);
+			bone.X = GltfRead.ToF(GltfRead.Get(entry, "x"));
+			bone.Y = GltfRead.ToF(GltfRead.Get(entry, "y"));
+			bone.Z = GltfRead.ToF(GltfRead.Get(entry, "z"));
+			if (bone.Parent < -1 || bone.Parent >= entries.Length || bone.Parent == i ||
+				float.IsNaN(bone.X) || float.IsNaN(bone.Y) || float.IsNaN(bone.Z) ||
+				float.IsInfinity(bone.X) || float.IsInfinity(bone.Y) || float.IsInfinity(bone.Z))
+			{
+				Log.W("rig: hierarquia existente recusada (transformação/pai inválido no índice " + i + ")");
+				return;
+			}
+			bones.Add(bone);
+		}
+
+		// Remove cycles from malformed source hierarchies without discarding the other bones.
+		for (int i = 0; i < bones.Count; i++)
+		{
+			HashSet<int> visited = new HashSet<int>();
+			int cursor = i;
+			while (cursor >= 0)
+			{
+				if (!visited.Add(cursor))
+				{
+					bones[i].Parent = -1;
+					break;
+				}
+				cursor = bones[cursor].Parent;
+			}
+		}
+
+		tab.RigSourceBones = CloneBones(bones);
+		tab.Rig = CloneBones(tab.RigSourceBones);
+		tab.RigOffX = 0f;
+		tab.RigOffY = 0f;
+		tab.RigOffZ = 0f;
+		tab.RigEdited = false;
+		tab.RigArmsOut = false;
+		tab.RigKind = "glTF existente";
+		tab.RigShape = "hierarquia original do modelo (" + bones.Count + " ossos)";
+		List<Dictionary<string, object>> wire = RigWire(tab);
+		SendRig(tab, wire, "esqueleto existente do modelo: " + wire.Count + " ossos · hierarquia original preservada");
+		Log.W("rig: usando esqueleto original do glTF (" + wire.Count + " ossos)");
+	}
+
+	private static byte[] RigGeometryBytesOf(TabCtx tab)
+	{
+		if (tab == null) return null;
+		return (tab.RigSourceBytes != null && tab.RigSourceBytes.Length > 0) ? tab.RigSourceBytes : tab.ViewerBytes;
+	}
+
+	private static void ResetRigSource(TabCtx tab)
+	{
+		if (tab == null) return;
+		tab.RigSourceStream?.Dispose();
+		tab.RigSourceStream = null;
+		tab.RigSourceExpectedBytes = 0;
+		tab.RigSourceBytes = null;
+		tab.RigSourceBones = null;
+		tab.RigSourcePending = false;
+		tab.RigSourceAction = "auto";
+		tab.Rig = null;
+		tab.RigEdited = false;
+		tab.RigArmsOut = false;
+		tab.RigKind = "";
+		tab.RigShape = "";
+		tab.RigOffX = 0f;
+		tab.RigOffY = 0f;
+		tab.RigOffZ = 0f;
+	}
+
+	private void RequestRigSource(TabCtx tab, string action)
+	{
+		if (tab == null || !tab.IsViewer || tab.View == null || tab.View.CoreWebView2 == null)
+		{
+			SetStatus("visualizador indisponível para preparar a geometria");
+			return;
+		}
+		tab.RigSourceAction = string.IsNullOrEmpty(action) ? "auto" : action;
+		if (tab.RigSourceBytes != null && tab.RigSourceBytes.Length > 0)
+		{
+			string readyAction = tab.RigSourceAction;
+			tab.RigSourceAction = "auto";
+			if (readyAction == "humanoid") ForceHumanoid(tab);
+			else if (readyAction == "show") ShowRig(tab);
+			else AutoRig(tab);
+			return;
+		}
+		if (tab.RigSourcePending) return;
+		tab.RigSourcePending = true;
+		tab.RigSourceExpectedBytes = 0;
+		tab.RigSourceStream?.Dispose();
+		tab.RigSourceStream = null;
+		PostToTab(tab, new Dictionary<string, object> { { "type", "rig-source-request" } });
+		Log.W("rig: solicitando geometria decodificada ao visualizador Three.js");
+		SetStatus("preparando geometria descomprimida para o Auto-Rig…");
+	}
+
+	private void AbortRigSource(TabCtx tab, string reason)
+	{
+		if (tab != null)
+		{
+			tab.RigSourcePending = false;
+			tab.RigSourceExpectedBytes = 0;
+			tab.RigSourceStream?.Dispose();
+			tab.RigSourceStream = null;
+		}
+		string message = string.IsNullOrWhiteSpace(reason) ? "não foi possível decodificar a geometria do modelo" : reason;
+		Log.W("ERRO rig-source: " + message);
+		if (tab != null) SendRig(tab, null, "Não foi possível preparar a geometria: " + message);
+		SetStatus("Auto-Rig interrompido: " + message);
+	}
+
 	private bool EnsureRig(TabCtx tab, out string note)
 	{
 		note = "";
-		if (tab.ViewerBytes == null || tab.ViewerBytes.Length == 0)
+		byte[] source = RigGeometryBytesOf(tab);
+		bool hasSourceBones = tab.RigSourceBones != null && tab.RigSourceBones.Count >= 3;
+		if ((source == null || source.Length == 0) && !hasSourceBones)
 		{
-			note = "abra um arquivo glb/gltf do disco para criar o esqueleto";
+			note = "aguardando a geometria descomprimida do visualizador";
 			return false;
 		}
 		string text = (tab.ViewerFormat ?? "").Trim().TrimStart('.').ToLowerInvariant();
-		if (text != "glb" && text != "gltf")
+		if ((text != "glb" && text != "gltf") && (tab.RigSourceBytes == null || tab.RigSourceBytes.Length == 0) && !hasSourceBones)
 		{
-			note = "o esqueleto é criado em glb/gltf (este é ." + text + ")";
+			note = "o esqueleto requer a geometria GLB preparada pelo visualizador";
 			return false;
 		}
 		if (tab.Rig != null && tab.Rig.Count > 0)
 		{
 			return true;
 		}
+		if (hasSourceBones)
+		{
+			tab.Rig = CloneBones(tab.RigSourceBones);
+			tab.RigOffX = 0f;
+			tab.RigOffY = 0f;
+			tab.RigOffZ = 0f;
+			tab.RigEdited = false;
+			tab.RigArmsOut = false;
+			tab.RigKind = "glTF existente";
+			tab.RigShape = "hierarquia original do modelo (" + tab.Rig.Count + " ossos)";
+			return true;
+		}
 		try
 		{
-			Program.RigData rigData = Program.RigOf(tab.ViewerBytes);
+			Program.RigData rigData = Program.RigOf(source);
 			tab.Rig = rigData.Bones;
 			tab.RigOffX = rigData.OffX;
 			tab.RigOffY = rigData.OffY;
@@ -3394,6 +3629,13 @@ _collapseRgbTimer = new Timer();
 			tab.RigArmsOut = rigData.ArmsOut;
 			tab.RigKind = rigData.Kind;
 			tab.RigShape = rigData.Shape;
+			if (tab.Rig == null || tab.Rig.Count < 3)
+			{
+				note = "a análise geométrica retornou apenas " + ((tab.Rig == null) ? 0 : tab.Rig.Count) + " osso(s): " + rigData.Shape;
+				tab.Rig = null;
+				Log.W("ERRO rig: rig insuficiente; " + note);
+				return false;
+			}
 			return true;
 		}
 		catch (Exception ex)
@@ -3438,14 +3680,20 @@ _collapseRgbTimer = new Timer();
 
 	private void ForceHumanoid(TabCtx tab)
 	{
-		if (tab == null || tab.ViewerBytes == null || tab.ViewerBytes.Length == 0)
+		if (tab == null)
 		{
-			SetStatus("abra um glb/gltf para montar o esqueleto humanoide");
+			SetStatus("abra um modelo no visualizador para montar o esqueleto humanoide");
+			return;
+		}
+		byte[] source = RigGeometryBytesOf(tab);
+		if (source == null || source.Length == 0)
+		{
+			RequestRigSource(tab, "humanoid");
 			return;
 		}
 		try
 		{
-			List<RigBone> rig = Program.HumanoidRig(tab.ViewerBytes, out var ox, out var oy, out var oz, out var detail);
+			List<RigBone> rig = Program.HumanoidRig(source, out var ox, out var oy, out var oz, out var detail);
 			tab.Rig = rig;
 			tab.RigOffX = ox;
 			tab.RigOffY = oy;
@@ -3467,9 +3715,17 @@ _collapseRgbTimer = new Timer();
 
 	private void AutoRig(TabCtx tab)
 	{
+		if (tab == null) return;
+		bool hasSourceBones = tab.RigSourceBones != null && tab.RigSourceBones.Count >= 3;
+		if ((tab.RigSourceBytes == null || tab.RigSourceBytes.Length == 0) && !hasSourceBones)
+		{
+			RequestRigSource(tab, "auto");
+			return;
+		}
 		List<RigBone> list = DrawnRigOf(CacheKeyOf(tab));
 		string note;
-		if (list != null && list.Count > 0 && tab.ViewerBytes != null && tab.ViewerBytes.Length > 0 && Program.MeshOffsets(tab.ViewerBytes, out var ox, out var oy, out var oz))
+		byte[] source = RigGeometryBytesOf(tab);
+		if (list != null && list.Count > 0 && source != null && Program.MeshOffsets(source, out var ox, out var oy, out var oz))
 		{
 			tab.Rig = CloneBones(list);
 			tab.RigOffX = ox;
@@ -3480,7 +3736,7 @@ _collapseRgbTimer = new Timer();
 			tab.RigKind = "desenhado";
 			tab.RigShape = "esqueleto desenhado à mão (cache)";
 			List<Dictionary<string, object>> list2 = RigWire(tab);
-			SendRig(tab, list2, "esqueleto desenhado (cache): " + list2.Count + " osso(s) · use 'rig automático' para voltar ao T-pose");
+			SendRig(tab, list2, "esqueleto desenhado (cache): " + list2.Count + " osso(s) · use 'rig automático' para recalcular");
 			Log.W("rig: esqueleto desenhado do cache (" + list2.Count + " osso(s))");
 		}
 		else if (EnsureRig(tab, out note))
@@ -3489,6 +3745,11 @@ _collapseRgbTimer = new Timer();
 			string note2 = "esqueleto " + tab.RigKind + ": " + list3.Count + " osso(s)" + (tab.RigArmsOut ? " (T-pose)" : "") + "; arraste as juntas para ajustar";
 			SendRig(tab, list3, note2);
 			Log.W("rig: esqueleto " + tab.RigKind + " criado automaticamente (" + list3.Count + " osso(s)) · " + tab.RigShape);
+		}
+		else
+		{
+			SendRig(tab, null, note);
+			SetStatus(note);
 		}
 	}
 
@@ -3499,7 +3760,7 @@ _collapseRgbTimer = new Timer();
 		{
 			return;
 		}
-		if (tab.RigOffX == 0f && tab.RigOffY == 0f && tab.RigOffZ == 0f && tab.ViewerBytes != null && tab.ViewerBytes.Length > 0 && Program.MeshOffsets(tab.ViewerBytes, out var ox, out var oy, out var oz))
+		if (tab.RigOffX == 0f && tab.RigOffY == 0f && tab.RigOffZ == 0f && RigGeometryBytesOf(tab) != null && RigGeometryBytesOf(tab).Length > 0 && Program.MeshOffsets(RigGeometryBytesOf(tab), out var ox, out var oy, out var oz))
 		{
 			tab.RigOffX = ox;
 			tab.RigOffY = oy;
@@ -3568,18 +3829,20 @@ _collapseRgbTimer = new Timer();
 	private void ExportViewerFbx(TabCtx tab, int maxTriangles, bool zip, string animName)
 	{
 		Log.W("fbx: exportar do visualizador (rig " + ((tab != null && tab.RigEdited) ? "ajustado" : "automático") + ", " + ((maxTriangles > 0) ? (maxTriangles + " tris") : "malha original") + (zip ? ", zip" : "") + ")");
-		if (tab == null || tab.ViewerBytes == null || tab.ViewerBytes.Length == 0)
+		byte[] source = RigGeometryBytesOf(tab);
+		if (tab == null || source == null || source.Length == 0)
 		{
-			SetStatus("esse modelo veio da web: abra o arquivo local para gerar o FBX");
+			SetStatus("aguarde o Auto-Rig preparar a geometria do modelo antes de exportar");
 			return;
 		}
 		CaptureAsset captureAsset = new CaptureAsset();
 		captureAsset.name = (string.IsNullOrEmpty(tab.ViewerName) ? ("modelo." + tab.ViewerFormat) : tab.ViewerName);
-		captureAsset.format = (tab.ViewerFormat ?? "").Trim().TrimStart('.').ToLowerInvariant();
+		captureAsset.format = "glb";
 		captureAsset.url = tab.ViewerUrl ?? "";
-		captureAsset.bytes = tab.ViewerBytes;
-		captureAsset.size = tab.ViewerBytes.Length;
-		FbxFromAsset(captureAsset, tab.RigEdited ? tab.Rig : null, maxTriangles, zip, LoadAnim(animName));
+		captureAsset.bytes = source;
+		captureAsset.originalBytes = tab.ViewerBytes;
+		captureAsset.size = source.Length;
+		FbxFromAsset(captureAsset, tab.Rig, maxTriangles, zip, LoadAnim(animName));
 	}
 
 	private void FbxFromAsset(CaptureAsset a, List<RigBone> custom, int maxTriangles, bool zip)
@@ -3616,7 +3879,7 @@ _collapseRgbTimer = new Timer();
 				List<string> list = new List<string>();
 				list.Add(text2 + ".fbx");
 				list.Add(text2 + "." + text);
-				array2 = ZipOut.Build(list, new List<byte[]> { array, a.bytes });
+				array2 = ZipOut.Build(list, new List<byte[]> { array, a.originalBytes ?? a.bytes });
 				info += " + modelo original";
 			}
 			object obj = info;

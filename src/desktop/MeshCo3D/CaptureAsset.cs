@@ -18,5 +18,8 @@ internal class CaptureAsset
 
 	public byte[] bytes;
 
+	// Original captured/downloaded bytes when bytes contains a decoded rig proxy.
+	public byte[] originalBytes;
+
 	public DateTime ts = DateTime.Now;
 }

@@ -72,87 +72,87 @@
 <body>
 <header id="bar">
   <div class="mac-traffic" aria-hidden="true"><span class="mac-red"></span><span class="mac-yellow"></span><span class="mac-green"></span></div>
-  <span id="title">visualizador 3D</span>
+  <span id="title">Visualizador 3D</span>
   <span id="badge" class="badge">—</span>
   <span class="spacer"></span>
-  <button id="b-side" class="tool on" title="Mostrar/ocultar as ferramentas (F)">ferramentas</button>
+  <button id="b-side" class="tool on" title="Mostrar/ocultar as ferramentas (F)">Ferramentas</button>
 </header>
 
 <div id="main">
 <div id="stage">
-<div id="msg" class="msg">carregando…</div>
+<div id="msg" class="msg">Carregando…</div>
 </div>
 
 <aside id="side">
   <div class="grp">
-    <span class="lbl">modelo</span>
-    <button id="b-grid" class="tool on" title="Grade (G)">grade</button>
-    <button id="b-wire" class="tool" title="Aramado (W)">aramado</button>
-    <button id="b-spin" class="tool on" title="Pausar/retomar a rotação automática da peça (S)">pausar giro</button>
-    <button id="b-reset" class="tool" title="Enquadrar (R)">enquadrar</button>
+    <span class="lbl">Modelo</span>
+    <button id="b-grid" class="tool on" title="Grade (G)">Grade</button>
+    <button id="b-wire" class="tool" title="Aramado (W)">Aramado</button>
+    <button id="b-spin" class="tool on" title="Pausar/retomar a rotação automática da peça (S)">Pausar giro</button>
+    <button id="b-reset" class="tool" title="Enquadrar (R)">Enquadrar</button>
   </div>
 
   <div class="grp">
-    <span class="lbl">esqueleto</span>
-    <button id="b-bones" class="tool" title="Mostrar/editar o esqueleto sobre o modelo (O)">ossos</button>
+    <span class="lbl">Esqueleto</span>
+    <button id="b-bones" class="tool" title="Mostrar/editar o esqueleto sobre o modelo (O)">Ossos</button>
     <button id="b-tpose" class="tool" title="Forçar o esqueleto humanoide de 23 ossos em T-pose (T)">T-pose</button>
-    <button id="b-pose" class="tool" title="Alternar T-pose / A-pose (P)">pose: T</button>
-    <button id="b-draw" class="tool" title="Desenhar o esqueleto ponto a ponto (D)">desenhar</button>
-    <button id="b-add" class="tool" title="Adicionar osso/junta: clique no modelo cria um osso filho do selecionado (J)">+ osso / junta</button>
-    <button id="b-move" class="tool" title="Posicionar: arrastar desloca o esqueleto inteiro (M)">posicionar</button>
-    <button id="b-rigreset" class="tool" title="Descarta ajustes e o desenho salvo, e volta ao esqueleto automático">rig automático</button>
-    <button id="b-lock" class="tool" title="Travar o esqueleto no corpo: o modelo acompanha o osso raiz e a pose fica presa ao personagem">travar</button>
+    <button id="b-pose" class="tool" title="Alternar T-pose / A-pose (P)">Pose: T</button>
+    <button id="b-draw" class="tool" title="Desenhar o esqueleto ponto a ponto (D)">Desenhar</button>
+    <button id="b-add" class="tool" title="Adicionar osso/junta: clique no modelo cria um osso filho do selecionado (J)">+ Osso / junta</button>
+    <button id="b-move" class="tool" title="Posicionar: arrastar desloca o esqueleto inteiro (M)">Posicionar</button>
+    <button id="b-rigreset" class="tool" title="Descarta ajustes e o desenho salvo, e volta ao esqueleto automático">Rig automático</button>
+    <button id="b-lock" class="tool" title="Travar o esqueleto no corpo: o modelo acompanha o osso raiz e a pose fica presa ao personagem">Travar</button>
   </div>
 
   <div class="grp">
-    <span class="lbl">animação Mixamo</span>
+    <span class="lbl">Animação Mixamo</span>
     <select id="anim" class="tool" title="Animações da pasta aNIMACOES MIXAMO">
-      <option value="">— carregando —</option>
+      <option value="">— Carregando —</option>
     </select>
-    <button id="b-aimport" class="tool" title="Adicionar animações .fbx — no celular escolhe os arquivos; no PC abre a pasta aNIMACOES MIXAMO">＋ animações</button>
-    <button id="b-aplay" class="tool" title="Tocar/pausar a animação no modelo que tem esqueleto">▶ tocar</button>
-    <button id="b-astop" class="tool" title="Parar e voltar à pose de repouso">parar</button>
+    <button id="b-aimport" class="tool" title="Adicionar animações .fbx — no celular escolhe os arquivos; no PC abre a pasta aNIMACOES MIXAMO">＋ Animações</button>
+    <button id="b-aplay" class="tool" title="Tocar/pausar a animação no modelo que tem esqueleto">▶ Tocar</button>
+    <button id="b-astop" class="tool" title="Parar e voltar à pose de repouso">Parar</button>
     <button id="b-afbx" class="tool" title="Baixar só o FBX do personagem, com esta animação dentro">FBX + movimento ⬇</button>
-    <span id="ainfo" class="lbl">sem animação</span>
+    <span id="ainfo" class="lbl">Sem animação</span>
   </div>
 
   <div class="grp">
-    <span class="lbl">animação (desenho simples)</span>
-    <button id="b-key" class="tool" title="Guardar a pose atual como um quadro da animação">+ quadro</button>
-    <button id="b-play" class="tool" title="Tocar a animação quadro a quadro">▶ tocar</button>
-    <button id="b-animclear" class="tool" title="Limpar os quadros gravados">limpar animação</button>
-    <button id="b-animexport" class="tool" title="Salvar a animação num GLB animado (abre no Blender, Mixamo ou three.js)">animação ⬇</button>
-    <span id="animinfo" class="lbl">0 quadros</span>
+    <span class="lbl">Animação (desenho simples)</span>
+    <button id="b-key" class="tool" title="Guardar a pose atual como um quadro da animação">+ Quadro</button>
+    <button id="b-play" class="tool" title="Tocar a animação quadro a quadro">▶ Tocar</button>
+    <button id="b-animclear" class="tool" title="Limpar os quadros gravados">Limpar animação</button>
+    <button id="b-animexport" class="tool" title="Salvar a animação num GLB animado (abre no Blender, Mixamo ou three.js)">Animação ⬇</button>
+    <span id="animinfo" class="lbl">0 Quadros</span>
   </div>
 
   <div class="grp">
-    <span class="lbl">ossos (<span id="rigcount">0</span>)</span>
+    <span class="lbl">Ossos (<span id="rigcount">0</span>)</span>
     <ul id="riglist" class="riglist"></ul>
-    <input id="rigname" class="tool" type="text" placeholder="nome do osso" disabled>
+    <input id="rigname" class="tool" type="text" placeholder="Nome do osso" disabled>
     <select id="rigparent" class="tool" title="Pai do osso selecionado" disabled></select>
-    <button id="rigdel" class="tool" disabled>excluir osso</button>
+    <button id="rigdel" class="tool" disabled>Excluir osso</button>
   </div>
 
   <div class="grp">
-    <span class="lbl">baixar</span>
+    <span class="lbl">Baixar</span>
     <select id="fmt" class="tool" title="Formato do download">
-      <option value="glb">glb + esqueleto</option>
-      <option value="fbx">fbx + esqueleto</option>
-      <option value="obj">obj (geometria)</option>
-      <option value="stl">stl (geometria)</option>
-      <option value="ply">ply (geometria)</option>
-      <option value="original">original</option>
+      <option value="glb">GLB + esqueleto</option>
+      <option value="fbx">FBX + esqueleto</option>
+      <option value="obj">OBJ (geometria)</option>
+      <option value="stl">STL (geometria)</option>
+      <option value="ply">PLY (geometria)</option>
+      <option value="original">Original</option>
     </select>
-    <button id="b-save" class="tool" title="Baixar o modelo no formato escolhido">baixar ⬇</button>
+    <button id="b-save" class="tool" title="Baixar o modelo no formato escolhido">Baixar ⬇</button>
     <select id="fbxq" class="tool" title="Qualidade do FBX com esqueleto: menos triângulos = arquivo menor, e o Mixamo/Blender abrem rápido">
-      <option value="0">fbx: original</option>
-      <option value="120000">fbx: 120k tri</option>
-      <option value="60000">fbx: 60k tri</option>
-      <option value="20000">fbx: 20k tri</option>
-      <option value="8000">fbx: 8k tri</option>
+      <option value="0">FBX: original</option>
+      <option value="120000">FBX: 120k tri</option>
+      <option value="60000">FBX: 60k tri</option>
+      <option value="20000">FBX: 20k tri</option>
+      <option value="8000">FBX: 8k tri</option>
     </select>
-    <button id="b-fbx" class="tool" title="Salvar FBX com o esqueleto atual, na qualidade escolhida">esqueleto + fbx</button>
-    <button id="b-zip" class="tool" title="Salvar um .zip com o FBX e o modelo original juntos">esqueleto + fbx (.zip)</button>
+    <button id="b-fbx" class="tool" title="Salvar FBX com o esqueleto atual, na qualidade escolhida">Esqueleto + FBX</button>
+    <button id="b-zip" class="tool" title="Salvar um .zip com o FBX e o modelo original juntos">Esqueleto + FBX (.zip)</button>
   </div>
 </aside>
 </div>
@@ -164,6 +164,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -348,7 +349,136 @@ const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 
 function boneLabel(name) {
-  return String(name || '').replace(/^mixamorig:/, '');
+  let raw = String(name || '').trim();
+  if (!raw) return 'Osso';
+
+  // Strip armature paths and provider prefixes, including both Mixamo formats:
+  // "mixamorig:Hips" and "mixamorigHips".
+  raw = raw.replace(/^.*\|/, '').replace(/^mixamorig[:_.-]?/i, '').replace(/^tripo[:_]?/i, '');
+  const compact = raw.replace(/[^a-z0-9]/gi, '');
+  const exact = {
+    root: 'Raiz',
+    hips: 'Quadril',
+    spine: 'Coluna',
+    spine1: 'Coluna 1',
+    spine2: 'Coluna 2',
+    chest: 'Peito',
+    neck: 'Pescoço',
+    head: 'Cabeça',
+    headtopend: 'Topo da cabeça',
+    top: 'Topo',
+    mid: 'Centro',
+    tip: 'Extremidade',
+    tail: 'Cauda',
+    tail1: 'Cauda 1',
+    jaw: 'Mandíbula',
+    eye: 'Olho',
+    lefteye: 'Olho esquerdo',
+    righteye: 'Olho direito'
+  };
+  const exactLabel = exact[compact.toLowerCase()];
+  if (exactLabel) return exactLabel;
+
+  const sideMatch = compact.match(/^(left|right)(.*)$/i);
+  if (sideMatch) {
+    const side = sideMatch[1].toLowerCase() === 'left' ? 'esquerdo' : 'direito';
+    const part = sideMatch[2].toLowerCase();
+
+    const finger = part.match(/^(?:hand)?(thumb|index|middle|ring|pinky)(\d+|end)?$/i);
+    if (finger) {
+      const fingerNames = {
+        thumb: 'Polegar',
+        index: 'Indicador',
+        middle: 'Dedo médio',
+        ring: 'Anelar',
+        pinky: 'Mínimo'
+      };
+      const suffix = finger[2] || '';
+      if (suffix.toLowerCase() === 'end') return 'Ponta do ' + fingerNames[finger[1].toLowerCase()].toLowerCase() + ' ' + side;
+      return fingerNames[finger[1].toLowerCase()] + ' ' + side + (suffix ? ' ' + suffix : '');
+    }
+
+    const body = {
+      shoulder: 'Clavícula',
+      arm: 'Braço',
+      forearm: 'Antebraço',
+      hand: 'Mão',
+      upleg: 'Coxa',
+      leg: 'Perna',
+      foot: 'Pé',
+      toebase: 'Base dos dedos do pé',
+      toeend: 'Ponta dos dedos do pé',
+      knee: 'Joelho',
+      elbow: 'Cotovelo',
+      wrist: 'Pulso',
+      frontupleg: 'Coxa dianteira',
+      frontleg: 'Perna dianteira',
+      frontfoot: 'Pé dianteiro',
+      fronttoebase: 'Base dos dedos do pé dianteiro',
+      backupleg: 'Coxa traseira',
+      backleg: 'Perna traseira',
+      backfoot: 'Pé traseiro',
+      backtoebase: 'Base dos dedos do pé traseiro',
+      frontshoulder: 'Ombro dianteiro',
+      backshoulder: 'Ombro traseiro'
+    };
+    const bodyLabel = body[part];
+    if (bodyLabel) {
+      const genderedSide = /^(Clavícula|Mão|Coxa|Perna)/i.test(bodyLabel)
+        ? (side === 'esquerdo' ? 'esquerda' : 'direita')
+        : side;
+      return bodyLabel + ' ' + genderedSide;
+    }
+  }
+
+  const fallbackWords = {
+    root: 'Raiz',
+    hips: 'Quadril',
+    spine: 'Coluna',
+    chest: 'Peito',
+    neck: 'Pescoço',
+    head: 'Cabeça',
+    top: 'Topo',
+    mid: 'Centro',
+    tip: 'Extremidade',
+    tail: 'Cauda',
+    left: 'Esquerdo',
+    right: 'Direito',
+    front: 'Dianteiro',
+    back: 'Traseiro',
+    shoulder: 'Clavícula',
+    arm: 'Braço',
+    forearm: 'Antebraço',
+    hand: 'Mão',
+    thumb: 'Polegar',
+    index: 'Indicador',
+    middle: 'Médio',
+    ring: 'Anelar',
+    pinky: 'Mínimo',
+    upleg: 'Coxa',
+    leg: 'Perna',
+    foot: 'Pé',
+    toe: 'Dedo do pé',
+    toebase: 'Base dos dedos do pé',
+    toeend: 'Ponta dos dedos do pé',
+    knee: 'Joelho',
+    elbow: 'Cotovelo',
+    wrist: 'Pulso',
+    eye: 'Olho',
+    jaw: 'Mandíbula',
+    end: 'Ponta'
+  };
+
+  const words = raw
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_:.-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => fallbackWords[word.toLowerCase()] || (/^\d+$/.test(word) ? word : word));
+
+  const fallback = words.join(' ');
+  return fallback || 'Osso';
 }
 
 function showTip(text, x, y) {
@@ -679,7 +809,7 @@ function renderRigList() {
     const bone = rigBones[i];
     const li = document.createElement('li');
     li.textContent = boneLabel(bone.name);
-    li.title = bone.name + (bone.parent >= 0 && rigBones[bone.parent]
+    li.title = boneLabel(bone.name) + (bone.parent >= 0 && rigBones[bone.parent]
       ? ' · pai: ' + boneLabel(rigBones[bone.parent].name)
       : ' · raiz');
     if (i === selectedBone) li.className = 'on';
@@ -702,12 +832,12 @@ function syncRigControls() {
 
   const bone = rigBones ? rigBones[selectedBone] : null;
   name.disabled = parent.disabled = del.disabled = !bone;
-  name.value = bone ? bone.name : '';
+  name.value = bone ? boneLabel(bone.name) : '';
 
   parent.innerHTML = '';
   const none = document.createElement('option');
   none.value = '-1';
-  none.textContent = '(sem pai)';
+  none.textContent = '(Sem pai)';
   parent.appendChild(none);
 
   if (!bone) return;
@@ -726,7 +856,7 @@ function syncRigControls() {
 
 function renameBone(index, value) {
   const clean = String(value || '').trim();
-  if (!rigBones || !rigBones[index] || !clean || rigBones[index].name === clean) return;
+  if (!rigBones || !rigBones[index] || !clean || boneLabel(rigBones[index].name) === clean) return;
 
   rigBones[index].name = clean;
   renderRigList();
@@ -818,7 +948,7 @@ function restoreRigBase() {
 
 function boneIndexByName(name) {
   if (!rigBones) return -1;
-  for (let i = 0; i < rigBones.length; i++) if (boneLabel(rigBones[i].name) === name) return i;
+  for (let i = 0; i < rigBones.length; i++) if (normBone(rigBones[i].name) === normBone(name)) return i;
   return -1;
 }
 
@@ -856,7 +986,7 @@ function applyPose(kind) {
   sendRigEdit();
 
   const btn = $('b-pose');
-  if (btn) btn.textContent = 'pose: ' + (poseMode === 'a' ? 'A' : 'T');
+  if (btn) btn.textContent = 'Pose: ' + (poseMode === 'a' ? 'A' : 'T');
 
   note(poseMode === 'a'
     ? 'A-pose: braços ~45° abaixo · vai para o FBX'
@@ -1199,7 +1329,7 @@ $('b-wire').onclick = () => {
 function syncSpin() {
   const b = $('b-spin');
   if (!b) return;
-  b.textContent = spin ? 'pausar giro' : 'girar';
+  b.textContent = spin ? 'Pausar giro' : 'Girar';
   b.classList.toggle('on', spin);
 }
 
@@ -1329,7 +1459,7 @@ $('b-rigreset').onclick = () => {
   poseMode = 't';
   clearRig();
   const pb = $('b-pose');
-  if (pb) pb.textContent = 'pose: T';
+  if (pb) pb.textContent = 'Pose: T';
   bridge.send({ type: 'rig-reset' });
   note('esqueleto recalculado', 1800);
 };
@@ -1439,6 +1569,229 @@ window.__viewerFeed = (name, format, base64) => {
   return parseModel(name, format, out.buffer);
 };
 
+
+/* ---------- geometria nativa para o Auto-Rig (descomprime Meshopt) ---------- */
+
+function buildRigSourceGroup(withMaterials) {
+  if (!model) throw new Error('nenhum modelo carregado para analisar');
+  model.updateMatrixWorld(true);
+
+  const rootInverse = model.matrixWorld.clone().invert();
+  const source = new THREE.Group();
+  source.name = 'MeshCo3D_RigSource';
+  const stats = { meshes: 0, vertices: 0, triangles: 0 };
+  const point = new THREE.Vector3();
+  let meshIndex = 0;
+
+  model.traverse((object) => {
+    if (!object || !object.isMesh || !object.geometry || !object.geometry.attributes ||
+        !object.geometry.attributes.position || object.visible === false) return;
+
+    const sourceGeometry = object.geometry;
+    const position = sourceGeometry.attributes.position;
+    if (!position || position.count < 3) return;
+
+    const geometry = sourceGeometry.clone();
+    const baked = new Float32Array(position.count * 3);
+    const relativeMatrix = rootInverse.clone().multiply(object.matrixWorld);
+
+    for (let i = 0; i < position.count; i++) {
+      if (typeof object.getVertexPosition === 'function') {
+        object.getVertexPosition(i, point);
+      } else {
+        point.fromBufferAttribute(position, i);
+      }
+      point.applyMatrix4(relativeMatrix);
+      const at = i * 3;
+      baked[at] = point.x;
+      baked[at + 1] = point.y;
+      baked[at + 2] = point.z;
+    }
+
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(baked, 3));
+    if (geometry.attributes.skinIndex) geometry.deleteAttribute('skinIndex');
+    if (geometry.attributes.skinWeight) geometry.deleteAttribute('skinWeight');
+    geometry.morphAttributes = {};
+    geometry.morphTargetsRelative = false;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+
+    let material;
+    if (withMaterials && object.material) {
+      material = object.material;
+    } else {
+      const hasColors = !!geometry.attributes.color;
+      material = new THREE.MeshStandardMaterial({
+        color: 0xbfc7d5,
+        vertexColors: hasColors,
+        roughness: 0.78,
+        metalness: 0.02
+      });
+    }
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = object.name || ('RigMesh_' + (++meshIndex));
+    mesh.visible = true;
+    source.add(mesh);
+
+    stats.meshes++;
+    stats.vertices += position.count;
+    stats.triangles += geometry.index ? geometry.index.count / 3 : position.count / 3;
+  });
+
+  if (!stats.meshes || !stats.vertices) {
+    source.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (!withMaterials && o.material) o.material.dispose();
+    });
+    throw new Error('o visualizador não encontrou vértices para montar o esqueleto');
+  }
+  return { source, stats, withMaterials };
+}
+
+function disposeRigSourceGroup(bundle) {
+  if (!bundle || !bundle.source) return;
+  bundle.source.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (!bundle.withMaterials && object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => { if (material) material.dispose(); });
+    }
+  });
+}
+
+function exportRigSource(bundle) {
+  return new Promise((resolve, reject) => {
+    const exporter = new GLTFExporter();
+    try {
+      exporter.parse(
+        bundle.source,
+        (result) => {
+          if (!(result instanceof ArrayBuffer) || result.byteLength < 20) {
+            reject(new Error('GLTFExporter não retornou um GLB binário válido'));
+            return;
+          }
+          resolve(result);
+        },
+        (error) => reject(error || new Error('falha ao exportar geometria sem Meshopt')),
+        { binary: true, onlyVisible: false, truncateDrawRange: true }
+      );
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+function rigBytesToBase64(bytes) {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    const part = bytes.subarray(i, Math.min(i + step, bytes.length));
+    binary += String.fromCharCode.apply(null, part);
+  }
+  return btoa(binary);
+}
+
+
+function collectExistingRigSkeleton() {
+  if (!model) return null;
+  model.updateMatrixWorld(true);
+
+  let best = null;
+  model.traverse((object) => {
+    if (!object || !object.isSkinnedMesh || !object.skeleton ||
+        !object.skeleton.bones || object.skeleton.bones.length < 3) return;
+    if (!best || object.skeleton.bones.length > best.length) {
+      best = object.skeleton.bones;
+    }
+  });
+  if (!best || best.length > 512) return null;
+
+  const indexOf = new Map();
+  best.forEach((bone, index) => indexOf.set(bone, index));
+  const bones = best.map((bone, index) => {
+    let ancestor = bone.parent;
+    while (ancestor && !indexOf.has(ancestor)) ancestor = ancestor.parent;
+    const parent = ancestor ? indexOf.get(ancestor) : -1;
+    const world = bone.getWorldPosition(new THREE.Vector3());
+    const local = model.worldToLocal(world);
+    return {
+      name: String(bone.name || ('Bone_' + (index + 1))),
+      parent: Number.isInteger(parent) ? parent : -1,
+      x: local.x,
+      y: local.y,
+      z: local.z
+    };
+  });
+
+  // Refuse invalid transforms rather than returning a partial skeleton.
+  if (bones.some((bone) => !Number.isFinite(bone.x) || !Number.isFinite(bone.y) ||
+      !Number.isFinite(bone.z) || bone.parent < -1 || bone.parent >= bones.length)) {
+    return null;
+  }
+
+  return bones.length >= 3 ? bones : null;
+}
+
+async function sendRigSource() {
+  if (!model) {
+    bridge.send({ type: 'rig-source-error', text: 'o modelo ainda não terminou de carregar' });
+    return;
+  }
+
+  show('preparando geometria para o Auto-Rig…');
+  const existingRig = collectExistingRigSkeleton();
+  if (existingRig) {
+    bridge.send({ type: 'rig-source-skeleton', bones: existingRig });
+  }
+  let bundle = null;
+  let glb = null;
+  try {
+    // Primeira tentativa mantém materiais e texturas. Se uma textura remota impedir
+    // o embed, repete só a malha, porque o Auto-Rig depende dos vértices.
+    try {
+      bundle = buildRigSourceGroup(true);
+      glb = await exportRigSource(bundle);
+    } catch (materialError) {
+      disposeRigSourceGroup(bundle);
+      bundle = buildRigSourceGroup(false);
+      glb = await exportRigSource(bundle);
+      bridge.send({
+        type: 'rig-source-warning',
+        text: 'geometria preparada; texturas remotas foram omitidas apenas na cópia interna do Auto-Rig'
+      });
+    }
+
+    const bytes = new Uint8Array(glb);
+    if (bytes.byteLength > 128 * 1024 * 1024) {
+      throw new Error('a cópia descomprimida excede o limite seguro de 128 MB');
+    }
+
+    bridge.send({
+      type: 'rig-source-begin',
+      bytes: bytes.byteLength,
+      meshes: bundle.stats.meshes,
+      vertices: bundle.stats.vertices,
+      triangles: Math.round(bundle.stats.triangles)
+    });
+
+    const chunkSize = 180 * 1024;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      const chunk = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+      bridge.send({ type: 'rig-source-chunk', data: rigBytesToBase64(chunk) });
+    }
+    bridge.send({ type: 'rig-source-end' });
+    show('');
+  } catch (error) {
+    const message = error && error.message ? error.message : String(error || 'erro desconhecido');
+    bridge.send({ type: 'rig-source-error', text: message });
+    show('não foi possível preparar a geometria: ' + message, true);
+  } finally {
+    disposeRigSourceGroup(bundle);
+  }
+}
+
 /* ---------- início ---------- */
 
 resize();
@@ -1447,6 +1800,7 @@ tick();
 bridge.onMsg((d) => {
   if (!d || !d.type) return;
   if (d.type === 'viewer-open') onOpen(d);
+  else if (d.type === 'rig-source-request') sendRigSource();
   else if (d.type === 'viewer-chunk') onChunk(d);
   else if (d.type === 'viewer-end') onEnd();
   else if (d.type === 'rig') onRig(d);
@@ -1467,7 +1821,7 @@ window.__viewerReady = true;
 $('b-lock').onclick = () => {
   rigLocked = !rigLocked;
   $('b-lock').classList.toggle('on', rigLocked);
-  $('b-lock').textContent = rigLocked ? 'travado' : 'travar';
+  $('b-lock').textContent = rigLocked ? 'Travado' : 'Travar';
   if (rigLocked) $('b-bones').classList.add('on');
   note(rigLocked
     ? 'esqueleto travado: arraste a raiz e o corpo acompanha · arraste as outras juntas para modelar a pose antes de baixar'
@@ -1480,7 +1834,7 @@ let animFrames = [];
 let animTimer = 0;
 
 function animInfo() {
-  $('animinfo').textContent = animFrames.length + (animFrames.length === 1 ? ' quadro' : ' quadros');
+  $('animinfo').textContent = animFrames.length + (animFrames.length === 1 ? ' Quadro' : ' Quadros');
 }
 
 function poseNow() {
@@ -1589,15 +1943,15 @@ function fillAnims(items) {
   if (!items.length) {
     const o = document.createElement('option');
     o.value = '';
-    o.textContent = 'sem animações na pasta';
+    o.textContent = 'Sem animações na pasta';
     sel.appendChild(o);
-    $('ainfo').textContent = 'pasta aNIMACOES MIXAMO vazia';
+    $('ainfo').textContent = 'Pasta aNIMACOES MIXAMO vazia';
     return;
   }
 
   const none = document.createElement('option');
   none.value = '';
-  none.textContent = '— nenhuma —';
+  none.textContent = '— Nenhuma —';
   sel.appendChild(none);
 
   items.forEach((a) => {
@@ -1612,7 +1966,7 @@ function fillAnims(items) {
     if (last) sel.value = last;
   } catch (e) { }
 
-  $('ainfo').textContent = items.length + ' animação(ões) na pasta';
+  $('ainfo').textContent = items.length + ' Animações na pasta';
 }
 
 function onAnimChunk(d) {
@@ -1811,12 +2165,12 @@ function restoreAnimPose() {
 
 function syncAnimInfo() {
   const play = $('b-aplay');
-  if (play) play.textContent = animPlaying ? '⏸ pausar' : '▶ tocar';
+  if (play) play.textContent = animPlaying ? '⏸ Pausar' : '▶ Tocar';
 
   const info = $('ainfo');
   if (!info) return;
-  if (!animTracks) { info.textContent = 'sem animação aplicada'; return; }
-  info.textContent = animName + ' · ' + animTracks.length + ' ossos · ' + (animPlaying ? 'tocando' : 'pausado');
+  if (!animTracks) { info.textContent = 'Sem animação aplicada'; return; }
+  info.textContent = animName + ' · ' + animTracks.length + ' ossos · ' + (animPlaying ? 'Tocando' : 'Pausado');
 }
 
 $('b-aplay').onclick = () => {

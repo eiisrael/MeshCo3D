@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -130,7 +130,7 @@ internal static class Shield
 	{
 		try
 		{
-			string text = "home.html=119772cf4279f41e28f95660bf3ad2623d58e05ea2b54d35e77b54ae27b76547;native/ui/viewer.html=ae87a0657611dc21aaa168f12140896af03107d9338657cbab29569bfed7f61e;native/ui/panel.html=692d05d8e5b39fdb3ae82670e928a16bfcd0083fd060c0ccb63368e9c5acf6d3;native/ui/panel.css=e6d16c71605497fefe3f4fb3a9c537659fee4d20576820d5bf54296906554782;native/ui/panel.js=045125b121f32041da4a1832e616a059bad2f63e17a74875f365597575214985;native/ui/viewer.css=f80441e8f0c1b1b41513627cf679c63dfdf0edce18ec77c0609f2da558a6b47d;native/inject/shim.js=14f8eb4ebfb6138cf472cf223bdc84384460ff59fc77b00401c7a2c18f97e29c;native/inject/runtime-monitor.js=5b715f4a8a172a6136f65c9a05947fca9525b941458647c44954f6fe6e1c4d07;src/content/hook.js=5d5f472fcb4269d0f421ffc11cede6321245ce975c79b5fc2e2aa4c8c7616f95;assets/icon.ico=a58a8c08803a899ea6f86423cbec248bb1a2ead0ac97bd14e948dc47da86a1e3;assets/logos/sansland.png=179ed2debe646f82993707f6b645347b12b39a18c363de03181cc4eb8e999193;assets/cursor.png=ee6eb8242c5c47bb551ece7d56d52779de4fa1dcac3bfbdacb7086da45438f41;assets/handcursor.png=be1e161bf33a89093b88970e906520f19fe30512baa535f25e1620ac6ffbf12b;";
+			string text = "home.html=119772cf4279f41e28f95660bf3ad2623d58e05ea2b54d35e77b54ae27b76547;native/ui/viewer.html=531307803fc9bae72e36833fb143d0a1ec045e56441685fc6514673513fc820b;native/ui/panel.html=692d05d8e5b39fdb3ae82670e928a16bfcd0083fd060c0ccb63368e9c5acf6d3;native/ui/panel.css=e6d16c71605497fefe3f4fb3a9c537659fee4d20576820d5bf54296906554782;native/ui/panel.js=045125b121f32041da4a1832e616a059bad2f63e17a74875f365597575214985;native/ui/viewer.css=c66c70b1d298da7dbef3e31b9806f7297f51651b31aa281eb761b503cbd17f7a;native/inject/shim.js=14f8eb4ebfb6138cf472cf223bdc84384460ff59fc77b00401c7a2c18f97e29c;native/inject/runtime-monitor.js=5b715f4a8a172a6136f65c9a05947fca9525b941458647c44954f6fe6e1c4d07;src/content/hook.js=5d5f472fcb4269d0f421ffc11cede6321245ce975c79b5fc2e2aa4c8c7616f95;assets/icon.ico=a58a8c08803a899ea6f86423cbec248bb1a2ead0ac97bd14e948dc47da86a1e3;assets/logos/sansland.png=179ed2debe646f82993707f6b645347b12b39a18c363de03181cc4eb8e999193;assets/cursor.png=ee6eb8242c5c47bb551ece7d56d52779de4fa1dcac3bfbdacb7086da45438f41;assets/handcursor.png=be1e161bf33a89093b88970e906520f19fe30512baa535f25e1620ac6ffbf12b;";
 			string[] array = text.Split(new char[1] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 			if (array.Length == 0)
 			{
